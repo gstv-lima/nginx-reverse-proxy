@@ -59,7 +59,6 @@ class ProxyManager:
     def report(self, level: str, message: str) -> None:
         self._report(level, message)
 
-    # ----------------------------------------------------------------- setup
     def init(self) -> None:
         self.settings.ensure_layout()
         if self.docker.network_exists(self.settings.network):
@@ -74,7 +73,6 @@ class ProxyManager:
                 env_file.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
                 self.report("ok", "'.env' created from '.env.example'")
 
-    # ----------------------------------------------------------------- checks
     def check_upstream(self, container: Any, port: int) -> UpstreamCheck:
         """Is `port` actually usable on this container, as seen by the proxy?"""
         exposed = port in self.docker.exposed_ports(container)
@@ -125,7 +123,6 @@ class ProxyManager:
                 return service.tls_mode
         return None
 
-    # --------------------------------------------------------------- publish
     def attach(self, name: str) -> tuple[Any, bool]:
         """Look up a container and put it on the shared network.
 
@@ -249,7 +246,6 @@ class ProxyManager:
 
         self.nginx.invalidate_cert_cache()
 
-    # ------------------------------------------------------------- unpublish
     def unpublish(
         self,
         name: str,
@@ -294,7 +290,6 @@ class ProxyManager:
 
         return service
 
-    # ------------------------------------------------------------------ misc
     def apply(self, *, reload: bool = True) -> ApplyResult:
         return self.nginx.apply(self.store.all(), reload=reload)
 

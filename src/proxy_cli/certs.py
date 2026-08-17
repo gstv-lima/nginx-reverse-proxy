@@ -24,7 +24,6 @@ class CertificateManager:
         self.docker = docker
         self._expiry_cache: dict[str, str | None] = {}
 
-    # ---------------------------------------------------------------- checks
     @staticmethod
     def domain_resolves(domain: str) -> str | None:
         """Best-effort DNS check. Returns an IP, or None if it does not resolve."""
@@ -33,7 +32,6 @@ class CertificateManager:
         except (socket.gaierror, IndexError, OSError):
             return None
 
-    # -------------------------------------------------------- let's encrypt
     def _certbot_volumes(self) -> dict[str, dict[str, str]]:
         return {
             str(self.settings.letsencrypt_dir): {"bind": "/etc/letsencrypt", "mode": "rw"},
@@ -101,7 +99,6 @@ class CertificateManager:
         )
         return result.exit_code == 0
 
-    # ---------------------------------------------------------- self-signed
     def issue_self_signed(self, domain: str, days: int = 825) -> Path:
         """Local certificate for development or for a private/internal domain."""
         domain = validate_domain(domain)
@@ -131,7 +128,6 @@ class CertificateManager:
         (target / "privkey.pem").chmod(0o600)
         return target
 
-    # -------------------------------------------------------------- custom
     def install_custom(self, domain: str, cert_file: Path, key_file: Path) -> Path:
         domain = validate_domain(domain)
         cert_file, key_file = Path(cert_file).expanduser(), Path(key_file).expanduser()
@@ -153,7 +149,6 @@ class CertificateManager:
             return True
         return False
 
-    # --------------------------------------------------------------- status
     def expiry(self, domain: str, tls_mode: str) -> str | None:
         """Certificate expiry date, or None when it cannot be determined.
 

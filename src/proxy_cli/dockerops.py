@@ -50,7 +50,6 @@ class Docker:
                 f"  ({exc})"
             ) from exc
 
-    # ------------------------------------------------------------ containers
     def get_container(self, name: str) -> Any:
         name = validate_container_name(name)
         try:
@@ -127,7 +126,6 @@ class Docker:
         entry = networks.get(network) or {}
         return list(entry.get("Aliases") or [])
 
-    # -------------------------------------------------------------- networks
     def ensure_network(self, name: str) -> Any:
         try:
             return self.client.networks.get(name)
@@ -182,7 +180,6 @@ class Docker:
             ) from exc
         return True
 
-    # ------------------------------------------------------------------ exec
     def exec(self, container: Any, cmd: list[str], workdir: str | None = None) -> ExecResult:
         """Run a command in a container. `cmd` is a list: no shell, no injection."""
         try:
@@ -232,7 +229,6 @@ class Docker:
                 return line.strip()
         return None
 
-    # ---------------------------------------------------------------- images
     def ensure_image(self, image: str) -> None:
         try:
             self.client.images.get(image)

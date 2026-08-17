@@ -44,7 +44,6 @@ class Settings:
     http_port: int
     https_port: int
 
-    # ----------------------------------------------------------------- paths
     @property
     def display_home(self) -> Path:
         """`home` as the user knows it.
@@ -94,7 +93,6 @@ class Settings:
     def compose_file(self) -> Path:
         return self.home / "docker-compose.yml"
 
-    # ------------------------------------------------- container-side paths
     def container_cert_paths(self, domain: str, tls_mode: str) -> tuple[str, str]:
         """Certificate/key paths as seen from inside the Nginx container."""
         if tls_mode == "letsencrypt":

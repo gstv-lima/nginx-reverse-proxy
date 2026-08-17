@@ -34,7 +34,6 @@ def _location_block(service: Service, indent: str = "    ") -> str:
     prefix = service.path_prefix
     lines: list[str] = []
 
-    # `/app` -> `/app/` so that the prefix location always matches.
     if prefix != "/":
         bare = prefix.rstrip("/")
         lines.append(f"{indent}# {service.name}")
@@ -76,8 +75,6 @@ def _location_block(service: Service, indent: str = "    ") -> str:
 
 
 def _locations(services: Iterable[Service], indent: str = "    ") -> str:
-    # Longest prefix first: purely cosmetic (Nginx already picks the longest
-    # prefix match), but it makes the generated file easier to read.
     ordered = sorted(services, key=lambda s: (-len(s.path_prefix), s.name))
     return "\n\n".join(_location_block(s, indent) for s in ordered)
 
@@ -99,7 +96,6 @@ def render_domain(
     error_log = f"/var/log/nginx/{domain}.error.log warn"
 
     if tls_enabled and force_https:
-        # Port 80 only answers the ACME challenge and redirects everything else.
         out.append(
             f"""\
 server {{

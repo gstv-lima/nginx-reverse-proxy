@@ -35,7 +35,6 @@ class NginxManager:
         self._container: Any | None = None
         self._cert_cache: dict[str, bool] = {}
 
-    # ------------------------------------------------------------- container
     @property
     def container(self) -> Any | None:
         if self._container is None:
@@ -60,7 +59,6 @@ class NginxManager:
         container = self.container
         return container is not None and self.docker.container_state(container) == "running"
 
-    # ---------------------------------------------------------- certificates
     def cert_available(self, domain: str, tls_mode: str) -> bool:
         """Whether Nginx can actually read a certificate for this domain.
 
@@ -91,7 +89,6 @@ class NginxManager:
     def invalidate_cert_cache(self) -> None:
         self._cert_cache.clear()
 
-    # ------------------------------------------------------------- rendering
     def render_all(self, services: list[Service]) -> tuple[dict[str, str], list[str]]:
         """Render every domain. Returns (filename -> content, warnings)."""
         warnings: list[str] = []
@@ -134,7 +131,6 @@ class NginxManager:
             )
         return files, warnings
 
-    # --------------------------------------------------------------- applying
     def _snapshot(self) -> dict[str, str]:
         sites = self.settings.sites_dir
         sites.mkdir(parents=True, exist_ok=True)
@@ -194,7 +190,6 @@ class NginxManager:
             result.reloaded = True
         return result
 
-    # -------------------------------------------------------- test / reload
     def test(self) -> Any:
         container = self.require_container()
         return self.docker.exec(container, ["nginx", "-t"])

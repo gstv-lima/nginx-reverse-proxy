@@ -62,7 +62,6 @@ class Store:
             self._conn.executescript(SCHEMA)
             self._conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
-    # ------------------------------------------------------------------ read
     def all(self) -> list[Service]:
         rows = self._conn.execute(
             "SELECT * FROM services ORDER BY domain, LENGTH(path_prefix), name"
@@ -94,7 +93,6 @@ class Store:
         ).fetchone()
         return Service.from_row(row) if row else None
 
-    # ----------------------------------------------------------------- write
     def upsert(self, service: Service) -> Service:
         now = _now()
         existing = self.get(service.name)

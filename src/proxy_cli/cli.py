@@ -38,9 +38,6 @@ def _confirm(args: argparse.Namespace, prompt: str, default: bool = True) -> boo
     return True if getattr(args, "yes", False) else out.confirm(prompt, default)
 
 
-# ---------------------------------------------------------------------------
-# init / up / down
-# ---------------------------------------------------------------------------
 def cmd_init(args: argparse.Namespace) -> int:
     manager = _manager(args)
     out.info(out.bold("Initialising the reverse proxy"))
@@ -84,9 +81,6 @@ def cmd_down(args: argparse.Namespace) -> int:
     return _compose(manager.settings, "down")
 
 
-# ---------------------------------------------------------------------------
-# add
-# ---------------------------------------------------------------------------
 def _suggest_containers(manager: ProxyManager) -> None:
     running = [c for c in manager.docker.list_containers() if c.status == "running"]
     if not running:
@@ -230,9 +224,6 @@ def cmd_add(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# list / show
-# ---------------------------------------------------------------------------
 def cmd_list(args: argparse.Namespace) -> int:
     manager = _manager(args)
     services = manager.services()
@@ -296,9 +287,6 @@ def cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# remove
-# ---------------------------------------------------------------------------
 def cmd_remove(args: argparse.Namespace) -> int:
     manager = _manager(args)
     name = validate_service_name(args.name) if args.name else out.ask("Service name")
@@ -322,9 +310,6 @@ def cmd_remove(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# reload / sync / status
-# ---------------------------------------------------------------------------
 def cmd_reload(args: argparse.Namespace) -> int:
     manager = _manager(args)
     manager.nginx.reload()
@@ -398,9 +383,6 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# logs / containers
-# ---------------------------------------------------------------------------
 def cmd_logs(args: argparse.Namespace) -> int:
     manager = _manager(args)
     container = manager.nginx.require_container()
@@ -458,9 +440,6 @@ def cmd_containers(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# certificates
-# ---------------------------------------------------------------------------
 def cmd_cert(args: argparse.Namespace) -> int:
     manager = _manager(args)
 
@@ -513,9 +492,7 @@ def cmd_cert(args: argparse.Namespace) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
 # argument parsing
-# ---------------------------------------------------------------------------
 def _subparser(common: argparse.ArgumentParser):
     """Parser class that gives every subcommand the shared global flags."""
 
