@@ -1,0 +1,43 @@
+# Exemplo de projeto publicado pelo reverse proxy.
+#
+# Nada aqui menciona o proxy: nenhuma rede externa, nenhuma label, nenhuma
+# porta publicada no host. Quem conecta o container frontend a rede `proxy` e
+# o comando `proxy add`, executado fora do projeto.
+
+services:
+  frontend:
+    image: nginx:stable-alpine
+    container_name: projeto-a-frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    networks: [internal]
+
+  backend:
+    image: node:22-alpine
+    container_name: projeto-a-backend
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
+    volumes:
+      - ./backend:/app
+    depends_on: [database]
+    networks: [internal]
+
+  database:
+    image: postgres:17-alpine
+    container_name: projeto-a-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [internal]
+
+volumes:
+  db-data:
+
+networks:
+  # Rede privada do projeto. Backend e banco ficam somente aqui e nunca sao
+  # alcancaveis pela internet.
+  internal:
+    name: projeto-a-internal

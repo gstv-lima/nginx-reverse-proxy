@@ -1,0 +1,22 @@
+# Segundo projeto, independente do primeiro: rede propria, containers proprios.
+# Publicado com:
+#
+#   proxy add projeto-b -c projeto-b -p 8080 -d projeto-b.example.com --https
+
+services:
+  app:
+    image: node:22-alpine
+    container_name: projeto-b
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
+    volumes:
+      - ./app:/app
+    # A porta 8080 nao e publicada no host: apenas o Nginx fala com ela.
+    expose:
+      - "8080"
+    networks: [internal]
+
+networks:
+  internal:
+    name: projeto-b-internal

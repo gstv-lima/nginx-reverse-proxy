@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker pull *)",
+      "Bash(grep -n \"reverse-proxy/$\\\\|Estrutura\\\\|install.sh\\\\|Dockerfile\" /home/devestudos/repositories/nginx-reverse-proxy/README.md)"
+    ]
+  }
+}

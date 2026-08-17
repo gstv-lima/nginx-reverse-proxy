@@ -1,0 +1,21 @@
+# Runtime state - never versioned.
+.env
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+nginx/sites/*.conf
+nginx/logs/*
+letsencrypt/*
+acme-webroot/*
+certs/*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+!**/.gitkeep

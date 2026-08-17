@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+data/
+certs/
+letsencrypt/
+acme-webroot/
+nginx/sites/
+nginx/logs/
+tests/
+examples/
+deploy/
+README.md
+.env

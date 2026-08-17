@@ -1,0 +1,52 @@
+# Central entry layer. This is the only stack that publishes ports on the host.
+#
+# Published applications are never referenced here: they are attached to the
+# shared `proxy` network at runtime by the `proxy` CLI.
+#
+# PROXY_HOST_DIR: the `proxy` CLI itself runs inside a container (see
+# ../Dockerfile) and drives this compose file through the very same Docker
+# socket it is mounted with (Docker-outside-of-Docker). In that situation a
+# relative bind-mount source like `./nginx` would be resolved by the CLI
+# container's own filesystem, but the *host* daemon is the one that actually
+# creates the mount - and the host has no `/app`. PROXY_HOST_DIR carries the
+# real host-side absolute path so the mount source is always correct,
+# whichever side invokes `docker compose`. Left unset, it defaults to `.`,
+# which is exactly today's relative-path behaviour for anyone still running
+# `docker compose` straight from the host shell.
+services:
+  nginx:
+    image: ${NGINX_IMAGE:-nginx:stable-alpine}
+    container_name: ${NGINX_CONTAINER:-reverse-proxy-nginx}
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-80}:80"
+      - "${HTTPS_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ${PROXY_HOST_DIR:-.}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${PROXY_HOST_DIR:-.}/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ${PROXY_HOST_DIR:-.}/nginx/snippets:/etc/nginx/snippets:ro
+      - ${PROXY_HOST_DIR:-.}/nginx/sites:/etc/nginx/sites:ro
+      - ${PROXY_HOST_DIR:-.}/certs:/etc/nginx/certs:ro
+      - ${PROXY_HOST_DIR:-.}/letsencrypt:/etc/letsencrypt:ro
+      - ${PROXY_HOST_DIR:-.}/acme-webroot:/var/www/certbot:ro
+      - ${PROXY_HOST_DIR:-.}/nginx/logs:/var/log/nginx
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  # Shared network between the proxy and the published containers.
+  # Created by `proxy init` (or `docker network create proxy`).
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true

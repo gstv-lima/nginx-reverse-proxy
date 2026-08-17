@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew reverse-proxy TLS certificates
+Documentation=file:///opt/reverse-proxy/README.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Ajuste o caminho da instalacao se necessario.
+ExecStart=/usr/local/bin/proxy cert renew
